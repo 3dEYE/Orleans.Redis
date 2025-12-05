@@ -18,7 +18,6 @@ namespace Orleans.Clustering.Redis
         private const string TableVersionKey = "Version";
         private static readonly TableVersion DefaultTableVersion = new TableVersion(0, "0");
         private readonly RedisClusteringOptions _redisOptions;
-        private readonly ClusterOptions _clusterOptions;
         private readonly JsonSerializerSettings _jsonSerializerSettings;
         private readonly RedisKey _clusterKey;
         private IConnectionMultiplexer _muxer;
@@ -27,8 +26,8 @@ namespace Orleans.Clustering.Redis
         public RedisMembershipTable(IOptions<RedisClusteringOptions> redisOptions, IOptions<ClusterOptions> clusterOptions)
         {
             _redisOptions = redisOptions.Value;
-            _clusterOptions = clusterOptions.Value;
-            _clusterKey = $"{_clusterOptions.ServiceId}/{_clusterOptions.ClusterId}";
+            ClusterOptions clusterOptions1 = clusterOptions.Value;
+            _clusterKey = $"{clusterOptions1.ServiceId}/{clusterOptions1.ClusterId}";
             _jsonSerializerSettings = JsonSettings.JsonSerializerSettings;
         }
 
@@ -59,7 +58,7 @@ namespace Orleans.Clustering.Redis
 
         private async Task<UpsertResult> UpsertRowInternal(MembershipEntry entry, TableVersion tableVersion, bool updateTableVersion, bool allowInsertOnly)
         {
-            var tx = _db.CreateTransaction();
+            ITransaction tx = _db.CreateTransaction();
             var rowKey = entry.SiloAddress.ToString();
 
             if (updateTableVersion)
@@ -93,7 +92,7 @@ namespace Orleans.Clustering.Redis
                 return UpsertResult.Conflict;
             }
 
-            if (!insertCondition.WasSatisfied)
+            if (insertCondition != null && !insertCondition.WasSatisfied)
             {
                 return UpsertResult.Failure;
             }
@@ -103,7 +102,8 @@ namespace Orleans.Clustering.Redis
 
         public async Task<MembershipTableData> ReadAll()
         {
-            var all = await _db.HashGetAllAsync(_clusterKey);
+            HashEntry[] all = await _db.HashGetAllAsync(_clusterKey) ?? Array.Empty<HashEntry>();
+
             var tableVersionRow = all.SingleOrDefault(h => TableVersionKey.Equals(h.Name, StringComparison.Ordinal));
             TableVersion tableVersion = GetTableVersionFromRow(tableVersionRow.Value);
 

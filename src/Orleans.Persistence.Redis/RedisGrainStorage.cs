@@ -100,7 +100,7 @@ namespace Orleans.Persistence
                 timer.Stop();
                 _logger.LogError(ex, "Init: Name={0} ServiceId={1}, errored in {2} ms. Error message: {3}",
                     _name, _serviceId, timer.Elapsed.TotalMilliseconds.ToString("0.00"), ex.Message);
-                throw ex;
+                throw;
             }
         }
 
@@ -129,7 +129,7 @@ namespace Orleans.Persistence
 
             try
             {
-                var hashEntries = await _db.HashGetAllAsync(key).ConfigureAwait(false);
+                HashEntry[] hashEntries = await _db.HashGetAllAsync(key).ConfigureAwait(false) ?? Array.Empty<HashEntry>();
                 if (hashEntries.Length == 2)
                 {
                     var etagEntry = hashEntries.Single(e => e.Name == "etag");
@@ -253,10 +253,10 @@ namespace Orleans.Persistence
         {
             var keys = new RedisKey[] { key };
             var args = new RedisValue[] { etag, newEtag, payload };
-            return WriteToRedisUsingPreparedScriptAsync(attemptNum: 0);
+            return InnerWriteToRedisUsingPreparedScriptAsync(attemptNum: 0);
 
 
-            async Task<RedisResult> WriteToRedisUsingPreparedScriptAsync(int attemptNum)
+            async Task<RedisResult> InnerWriteToRedisUsingPreparedScriptAsync(int attemptNum)
             {
                 try
                 {
@@ -273,7 +273,7 @@ namespace Orleans.Persistence
                     }
 
                     await LoadWriteScriptAsync().ConfigureAwait(false);
-                    return await WriteToRedisUsingPreparedScriptAsync(attemptNum: attemptNum + 1)
+                    return await InnerWriteToRedisUsingPreparedScriptAsync(attemptNum: attemptNum + 1)
                         .ConfigureAwait(false);
                 }
             }

@@ -60,7 +60,7 @@ namespace Orleans.Reminders.Redis
         {
             (string from, string to) = GetFilter(grainRef, reminderName);
             RedisValue[] values = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, to);
-            if (values.Length == 0)
+            if (values == null || values.Length == 0)
             {
                 return null;
             }
@@ -73,7 +73,7 @@ namespace Orleans.Reminders.Redis
         public async Task<ReminderTableData> ReadRows(GrainReference key)
         {
             (string from, string to) = GetFilter(key);
-            RedisValue[] values = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, to);
+            RedisValue[] values = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, to) ?? Array.Empty<RedisValue>();
             IEnumerable<ReminderEntry> records = values.Select(v => ConvertToEntry(v));
             return new ReminderTableData(records);
         }
@@ -86,13 +86,13 @@ namespace Orleans.Reminders.Redis
             if (begin < end)
             {
                 // -----begin******end-----
-                values = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, to);
+                values = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, to) ?? Array.Empty<RedisValue>();
             }
             else
             {
                 // *****end------begin*****
-                RedisValue[] values1 = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, "[\"FFFFFFFF\",#");
-                RedisValue[] values2 = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, "[\"00000000\",\"", to);
+                RedisValue[] values1 = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, from, "[\"FFFFFFFF\",#") ?? Array.Empty<RedisValue>();
+                RedisValue[] values2 = await _db.SortedSetRangeByValueAsync(RemindersRedisKey, "[\"00000000\",\"", to) ?? Array.Empty<RedisValue>();
                 values = values1.Concat(values2);
             }
 
