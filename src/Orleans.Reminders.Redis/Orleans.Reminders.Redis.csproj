@@ -7,6 +7,7 @@
   <PropertyGroup>
     <Title>Microsoft Orleans reminder provider for Redis</Title>
     <Description>Microsoft Orleans reminder provider backed by Redis</Description>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>

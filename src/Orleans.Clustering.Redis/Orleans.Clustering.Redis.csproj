@@ -7,6 +7,7 @@
  <PropertyGroup>
     <Title>Microsoft Orleans clustering provider for Redis</Title>
     <Description>Microsoft Orleans clustering provider backed by Redis</Description>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>

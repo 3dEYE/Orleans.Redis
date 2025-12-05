@@ -7,6 +7,7 @@
   <PropertyGroup>
     <Title>Microsoft Orleans persistence provider for Redis</Title>
     <Description>Microsoft Orleans persistence provider backed by Redis</Description>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <ItemGroup>
