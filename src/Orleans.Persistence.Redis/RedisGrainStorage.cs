@@ -24,6 +24,7 @@ namespace Orleans.Persistence
         private const int ReloadWriteScriptMaxCount = 3;
 
         private readonly string _serviceId;
+        private readonly string _clusterId;
         private readonly string _name;
         private readonly ILogger _logger;
         private readonly RedisStorageOptions _options;
@@ -51,6 +52,7 @@ namespace Orleans.Persistence
             _serializer = serializer;
 
             _serviceId = clusterOptions.Value.ServiceId;
+            _clusterId = clusterOptions.Value.ClusterId;
         }
 
         /// <inheritdoc />
@@ -288,7 +290,7 @@ namespace Orleans.Persistence
 
         private string GetKey(GrainReference grainReference)
         {
-            return $"{grainReference.ToKeyString()}|{_serializer.FormatSpecifier}";
+            return $"{_serviceId}/{_clusterId}/{grainReference.ToKeyString()}|{_serializer.FormatSpecifier}";
         }
 
         private async Task Close(CancellationToken cancellationToken)

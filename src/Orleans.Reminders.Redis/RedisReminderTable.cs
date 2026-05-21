@@ -44,7 +44,7 @@ namespace Orleans.Reminders.Redis
             _clusterOptions = clusterOptions.Value;
             _logger = logger;
 
-            RemindersRedisKey = $"{_clusterOptions.ServiceId}_Reminders";
+            RemindersRedisKey = $"{_clusterOptions.ServiceId}/{_clusterOptions.ClusterId}_Reminders";
             _grainReferenceConverter = grainReferenceConverter;
         }
 
